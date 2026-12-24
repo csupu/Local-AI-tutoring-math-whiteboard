@@ -1,1 +1,1 @@
-"""MathTutor backend application package."""
+"""MathTutor local service and optional hosted service."""

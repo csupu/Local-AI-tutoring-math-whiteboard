@@ -1,0 +1,32 @@
+# Runs only when someone pushes a version tag. It prepares a DRAFT release, which stays private until a person publishes it.
+name: Release
+on:
+  push:
+    tags: ['v*']
+permissions:
+  contents: write
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with: { python-version: '3.12' }
+      - uses: actions/setup-node@v6
+        with: { node-version: 24 }
+      - name: Tag must match the version
+        shell: bash
+        run: test "$GITHUB_REF_NAME" = "v$(node -p "require('./frontend/package.json').version")"
+      - run: choco install innosetup --no-progress -y
+      - run: ./scripts/build-windows.ps1
+        shell: pwsh
+      - name: Source archive and checksums
+        shell: bash
+        run: |
+          git archive --format=zip --prefix=mathtutor/ -o "release/MathTutor-${GITHUB_REF_NAME#v}-source.zip" HEAD
+          cd release && sha256sum *.zip *.exe > SHA256SUMS.txt
+      - name: Draft release
+        shell: bash
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: gh release create "$GITHUB_REF_NAME" --draft --title "MathTutor ${GITHUB_REF_NAME#v}" --notes-file CHANGELOG.md release/*.zip release/*.exe release/SHA256SUMS.txt

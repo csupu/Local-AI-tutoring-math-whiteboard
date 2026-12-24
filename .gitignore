@@ -12,3 +12,12 @@ diagnostics/original/
 backend/port8000.txt
 backend/ws_test.out.txt
 backend/ws_test.err.txt
+
+release/
+frontend/test-results/
+frontend/playwright-report/
+*.sqlite*
+*.mathtutor.json
+*.onnx
+*.gguf
+*.safetensors

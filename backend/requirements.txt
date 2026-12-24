@@ -1,6 +1,5 @@
-fastapi
-websockets
-uvicorn[standard]
-httpx
-ollama
-sympy
+fastapi>=0.115
+uvicorn>=0.32
+httpx>=0.27
+sympy==1.14.0
+pyjwt[crypto]>=2.9
